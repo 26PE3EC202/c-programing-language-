@@ -1,0 +1,76 @@
+#include <stdlib.h>
+
+typedef struct {
+    int price;
+    int gain;
+} Item;
+
+int compare(const void *a, const void *b) {
+    Item *x = (Item *)a;
+    Item *y = (Item *)b;
+
+    return x->price - y->price;
+}
+
+long long maximumSaleItems(int **items, int itemsSize,
+                           int *itemsColSize, int budget) {
+    int n = itemsSize;
+    int count[100001] = {0};
+    int gain[100001] = {0};
+
+    Item arr[100001];
+
+    int minPrice = 1000000000;
+
+    // Count factors and find minimum price
+    for (int i = 0; i < n; i++) {
+        count[items[i][0]]++;
+
+        if (items[i][1] < minPrice) {
+            minPrice = items[i][1];
+        }
+    }
+
+    // Calculate free items for each factor
+    for (int i = 1; i <= n; i++) {
+        int total = 0;
+
+        for (int j = i; j <= n; j += i) {
+            total += count[j];
+        }
+
+        gain[i] = total - 1;
+    }
+
+    // Prepare items for sorting
+    for (int i = 0; i < n; i++) {
+        arr[i].price = items[i][1];
+        arr[i].gain = gain[items[i][0]];
+    }
+
+    // Sort by price
+    qsort(arr, n, sizeof(Item), compare);
+
+    long long answer = 0;
+    long long remaining = budget;
+
+    // Buy profitable items
+    for (int i = 0; i < n; i++) {
+
+        if (arr[i].price > 2LL * minPrice)
+            break;
+
+        long long copies = remaining / arr[i].price;
+
+        if (copies > arr[i].gain)
+            copies = arr[i].gain;
+
+        answer += 2 * copies;
+        remaining -= copies * arr[i].price;
+    }
+
+    // Buy remaining cheapest items
+    answer += remaining / minPrice;
+
+    return answer;
+}
