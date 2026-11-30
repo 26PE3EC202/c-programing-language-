@@ -1,0 +1,67 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int n;
+    int discount;
+    int count;
+    int productCount;
+    int *products;
+    int *prices;
+} Cashier;
+
+Cashier* cashierCreate(int n, int discount,
+                       int* products, int productsSize,
+                       int* prices, int pricesSize) {
+
+    Cashier* obj = (Cashier*)malloc(sizeof(Cashier));
+
+    obj->n = n;
+    obj->discount = discount;
+    obj->count = 0;
+    obj->productCount = productsSize;
+
+    obj->products = (int*)malloc(productsSize * sizeof(int));
+    obj->prices = (int*)malloc(pricesSize * sizeof(int));
+
+    for (int i = 0; i < productsSize; i++) {
+        obj->products[i] = products[i];
+        obj->prices[i] = prices[i];
+    }
+
+    return obj;
+}
+
+double cashierGetBill(Cashier* obj,
+                      int* product, int productSize,
+                      int* amount, int amountSize) {
+
+    double bill = 0.0;
+
+    obj->count++;
+
+    for (int i = 0; i < productSize; i++) {
+        for (int j = 0; j < obj->productCount; j++) {
+
+            if (product[i] == obj->products[j]) {
+                bill += amount[i] * obj->prices[j];
+                break;
+            }
+        }
+    }
+
+    if (obj->count % obj->n == 0) {
+        bill = bill * (100 - obj->discount) / 100.0;
+    }
+
+    return bill;
+}
+
+void cashierFree(Cashier* obj) {
+    free(obj->products);
+    free(obj->prices);
+    free(obj);
+}
+
+
+
